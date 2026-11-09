@@ -209,22 +209,138 @@ lemma apm_b90A01_exists_threeCycle_commutator_five
 
 set_option maxHeartbeats 5000000
 
-/-- Verified finite kernel for the remaining normal-subgroup argument: every
-nonidentity element of `A₆` has a commutator which is a three-cycle. -/
+/-- Every entry of a permutation's cycle type is at least two, so twice the
+number of nontrivial cycles is bounded by the support size. -/
+lemma apm_b90A01_two_mul_card_le_sum (m : Multiset ℕ)
+    (h : ∀ x ∈ m, 2 ≤ x) : 2 * m.card ≤ m.sum := by
+  induction m using Multiset.induction_on with
+  | empty => simp
+  | @cons a m ih =>
+      simp only [Multiset.card_cons, Multiset.sum_cons]
+      have ha : 2 ≤ a := h a (by simp)
+      have hm : ∀ x ∈ m, 2 ≤ x := by
+        intro x hx
+        exact h x (by simp [hx])
+      have := ih hm
+      omega
+
+/-- The five possible nonidentity cycle types in `A₆`. -/
+lemma apm_b90A01_cycleType_six
+    (g : alternatingGroup (Fin 6)) (hg : g ≠ 1) :
+    (g : Equiv.Perm (Fin 6)).cycleType = {3} ∨
+    (g : Equiv.Perm (Fin 6)).cycleType = {2, 2} ∨
+    (g : Equiv.Perm (Fin 6)).cycleType = {5} ∨
+    (g : Equiv.Perm (Fin 6)).cycleType = {4, 2} ∨
+    (g : Equiv.Perm (Fin 6)).cycleType = {3, 3} := by
+  let p := (g : Equiv.Perm (Fin 6))
+  have hcardpos : 0 < p.cycleType.card :=
+    Equiv.Perm.card_cycleType_pos.mpr (by simpa [p] using hg)
+  have hbound : p.cycleType.card ≤ 3 := by
+    have htwo : 2 * p.cycleType.card ≤ p.cycleType.sum :=
+      apm_b90A01_two_mul_card_le_sum p.cycleType fun x hx =>
+        Equiv.Perm.two_le_of_mem_cycleType hx
+    have hsum : p.cycleType.sum ≤ 6 := by
+      simpa [p] using p.sum_cycleType_le
+    omega
+  have hsign : (-1 : ℤˣ) ^ (p.cycleType.sum + p.cycleType.card) = 1 := by
+    calc
+      _ = Equiv.Perm.sign p := p.sign_of_cycleType.symm
+      _ = 1 := by
+        apply Equiv.Perm.mem_alternatingGroup.mp
+        exact g.prop
+  have heven : Even (p.cycleType.sum + p.cycleType.card) :=
+    (neg_one_pow_eq_one_iff_even (by decide)).mp hsign
+  interval_cases hc : p.cycleType.card
+  · obtain ⟨a, ha⟩ := Multiset.card_eq_one.mp hc
+    have ha2 : 2 ≤ a := Equiv.Perm.two_le_of_mem_cycleType (by rw [ha]; simp)
+    have ha6 : a ≤ 6 := by
+      have := p.sum_cycleType_le
+      simp [ha] at this
+      exact this
+    simp only [ha, Multiset.sum_singleton] at heven ⊢
+    interval_cases a <;> norm_num at heven <;> simp_all [p]
+  · obtain ⟨a, b, hab⟩ := Multiset.card_eq_two.mp hc
+    have ha2 : 2 ≤ a := Equiv.Perm.two_le_of_mem_cycleType (by rw [hab]; simp)
+    have hb2 : 2 ≤ b := Equiv.Perm.two_le_of_mem_cycleType (by rw [hab]; simp)
+    have hab6 : a + b ≤ 6 := by
+      have := p.sum_cycleType_le
+      simpa [hab] using this
+    have ha6 : a ≤ 4 := by omega
+    have hb6 : b ≤ 4 := by omega
+    simp only [hab] at heven ⊢
+    interval_cases a <;> interval_cases b <;> norm_num at heven <;>
+      simp_all [p] <;> try { right; right; left; decide }
+  · obtain ⟨a, b, c, habc⟩ := Multiset.card_eq_three.mp hc
+    have ha2 : 2 ≤ a := Equiv.Perm.two_le_of_mem_cycleType (by rw [habc]; simp)
+    have hb2 : 2 ≤ b := Equiv.Perm.two_le_of_mem_cycleType (by rw [habc]; simp)
+    have hc2 : 2 ≤ c := Equiv.Perm.two_le_of_mem_cycleType (by rw [habc]; simp)
+    have habc6 : a + b + c ≤ 6 := by
+      have := p.sum_cycleType_le
+      simpa [habc, add_assoc] using this
+    have : a = 2 ∧ b = 2 ∧ c = 2 := by omega
+    rcases this with ⟨rfl, rfl, rfl⟩
+    rw [habc] at heven
+    norm_num at heven
+
+/-- A commutator witness transports along conjugacy in the full symmetric
+group. The transported witness remains even because sign is conjugacy
+invariant. -/
+lemma apm_b90A01_threeCycle_commutator_of_isConj
+    (g r t : alternatingGroup (Fin 6))
+    (hconj : IsConj (r : Equiv.Perm (Fin 6)) (g : Equiv.Perm (Fin 6)))
+    (hrt : Equiv.Perm.IsThreeCycle
+      ((r * t * r⁻¹ * t⁻¹ : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6))) :
+    ∃ u : alternatingGroup (Fin 6), Equiv.Perm.IsThreeCycle
+      ((g * u * g⁻¹ * u⁻¹ : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) := by
+  obtain ⟨c, hc⟩ := isConj_iff.mp hconj
+  have husign : Equiv.Perm.sign (c * (t : Equiv.Perm (Fin 6)) * c⁻¹) = 1 := by
+    rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_mul, map_inv, t.prop]
+    simp
+  let u : alternatingGroup (Fin 6) :=
+    ⟨c * (t : Equiv.Perm (Fin 6)) * c⁻¹,
+      Equiv.Perm.mem_alternatingGroup.mpr husign⟩
+  refine ⟨u, card_support_eq_three_iff.mp ?_⟩
+  have heq :
+      (((g * u * g⁻¹ * u⁻¹ : alternatingGroup (Fin 6)) :
+          Equiv.Perm (Fin 6))) =
+        c * (((r * t * r⁻¹ * t⁻¹ : alternatingGroup (Fin 6)) :
+          Equiv.Perm (Fin 6))) * c⁻¹ := by
+    change (g : Equiv.Perm (Fin 6)) * (c * (t : Equiv.Perm (Fin 6)) * c⁻¹) *
+      (g : Equiv.Perm (Fin 6))⁻¹ * (c * (t : Equiv.Perm (Fin 6)) * c⁻¹)⁻¹ = _
+    rw [← hc]
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
+    group
+  rw [heq, Equiv.Perm.card_support_conj]
+  exact hrt.card_support
+
+/-- One checked representative for each nonidentity even cycle type on six
+points. This is the finite boundary; the main argument does not enumerate all
+elements and all possible commutator witnesses. -/
+lemma apm_b90A01_threeCycle_commutator_representatives :
+    ∀ m : Multiset ℕ,
+    m = {3} ∨ m = {2, 2} ∨ m = {5} ∨ m = {4, 2} ∨ m = {3, 3} →
+    ∃ r t : alternatingGroup (Fin 6),
+      (r : Equiv.Perm (Fin 6)).cycleType = m ∧
+      (((r * t * r⁻¹ * t⁻¹ : alternatingGroup (Fin 6)) :
+        Equiv.Perm (Fin 6))).support.card = 3 := by
+  intro m hm
+  rcases hm with rfl | rfl | rfl | rfl | rfl
+  all_goals set_option maxRecDepth 100000 in decide
+
+/-- Every nonidentity element of `A₆` is conjugate in `S₆` to one of
+five cycle-type representatives whose commutator witness is a three-cycle. -/
 lemma apm_b90A01_exists_threeCycle_commutator_six
     (g : alternatingGroup (Fin 6)) (hg : g ≠ 1) :
     ∃ t : alternatingGroup (Fin 6),
       Equiv.Perm.IsThreeCycle
         ((g * t * g⁻¹ * t⁻¹ : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) := by
-  have h : ∀ g : alternatingGroup (Fin 6), g ≠ 1 →
-      ∃ t : alternatingGroup (Fin 6),
-        ((g * t * g⁻¹ * t⁻¹ : alternatingGroup (Fin 6)) :
-          Equiv.Perm (Fin 6)).support.card = 3 := by
-    set_option maxRecDepth 100000 in
-      set_option maxHeartbeats 5000000 in
-        decide
-  obtain ⟨t, ht⟩ := h g hg
-  exact ⟨t, card_support_eq_three_iff.mp ht⟩
+  have hgtype := apm_b90A01_cycleType_six g hg
+  obtain ⟨r, t, hrtype, hrt⟩ :=
+    apm_b90A01_threeCycle_commutator_representatives _ hgtype
+  apply apm_b90A01_threeCycle_commutator_of_isConj g r t
+  · apply Equiv.Perm.isConj_iff_cycleType_eq.mpr
+    exact hrtype.trans (by rcases hgtype with h | h | h | h | h <;> simpa [h])
+  · exact card_support_eq_three_iff.mp hrt
 
 set_option maxHeartbeats 200000
 
