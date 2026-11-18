@@ -480,14 +480,25 @@ lemma t96J02_cut_chart_chartInv (w : ℂ) :
       ((‖t96J02_cut_chartInv w‖ / t96J02_cut_l1 (t96J02_cut_chartInv w) : ℝ) : ℂ) *
         t96J02_cut_chartInv w := by
     rw [t96J02_cut_chart, if_neg hc]
-  have hl : t96J02_cut_l1 (t96J02_cut_chartInv w) = t96J02_cut_l1 w ^ 2 / ‖w‖ := by
-    rw [hinv, t96J02_cut_l1_smul _ (div_nonneg (t96J02_cut_l1_pos hw).le (norm_nonneg _))]; ring
-  rw [hchart, t96J02_cut_norm_chartInv, hl, hinv, ← mul_assoc, ← Complex.ofReal_mul]
   have h1 := norm_pos_iff.mpr hw
   have h2 := t96J02_cut_l1_pos hw
-  have : t96J02_cut_l1 w / (t96J02_cut_l1 w ^ 2 / ‖w‖) * (t96J02_cut_l1 w / ‖w‖) = 1 := by
+  have hl : t96J02_cut_l1 (t96J02_cut_chartInv w) = t96J02_cut_l1 w ^ 2 / ‖w‖ :=
+    calc t96J02_cut_l1 (t96J02_cut_chartInv w)
+        = t96J02_cut_l1 (((t96J02_cut_l1 w / ‖w‖ : ℝ) : ℂ) * w) := congrArg t96J02_cut_l1 hinv
+      _ = t96J02_cut_l1 w / ‖w‖ * t96J02_cut_l1 w :=
+          t96J02_cut_l1_smul _ (div_nonneg h2.le (norm_nonneg _)) w
+      _ = t96J02_cut_l1 w ^ 2 / ‖w‖ := by ring
+  have hscalar : t96J02_cut_l1 w / (t96J02_cut_l1 w ^ 2 / ‖w‖) * (t96J02_cut_l1 w / ‖w‖) = 1 := by
     field_simp
-  rw [this]; simp
+  calc t96J02_cut_chart (t96J02_cut_chartInv w)
+      = ((‖t96J02_cut_chartInv w‖ / t96J02_cut_l1 (t96J02_cut_chartInv w) : ℝ) : ℂ) *
+          t96J02_cut_chartInv w := hchart
+    _ = ((t96J02_cut_l1 w / (t96J02_cut_l1 w ^ 2 / ‖w‖) : ℝ) : ℂ) *
+          (((t96J02_cut_l1 w / ‖w‖ : ℝ) : ℂ) * w) := by
+          rw [t96J02_cut_norm_chartInv, hl, hinv]
+    _ = ((t96J02_cut_l1 w / (t96J02_cut_l1 w ^ 2 / ‖w‖) * (t96J02_cut_l1 w / ‖w‖) : ℝ) : ℂ) * w := by
+          push_cast; ring
+    _ = w := by rw [hscalar]; simp
 
 lemma t96J02_cut_edge_succ (t : Set.Icc (0 : ℝ) 1) :
     (edgePoint 4 1 t : ℂ) = Complex.I * edgePoint 4 0 t ∧
