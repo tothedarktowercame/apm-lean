@@ -474,11 +474,15 @@ lemma t96J02_cut_chart_chartInv (w : ℂ) :
   have hc : t96J02_cut_chartInv w ≠ 0 := by
     obtain ⟨c, hc, h⟩ := t96J02_cut_chartInv_pos w
     rw [h]; exact mul_ne_zero (by exact_mod_cast hc.ne') hw
+  have hinv : t96J02_cut_chartInv w = ((t96J02_cut_l1 w / ‖w‖ : ℝ) : ℂ) * w := by
+    rw [t96J02_cut_chartInv, if_neg hw]
+  have hchart : t96J02_cut_chart (t96J02_cut_chartInv w) =
+      ((‖t96J02_cut_chartInv w‖ / t96J02_cut_l1 (t96J02_cut_chartInv w) : ℝ) : ℂ) *
+        t96J02_cut_chartInv w := by
+    rw [t96J02_cut_chart, if_neg hc]
   have hl : t96J02_cut_l1 (t96J02_cut_chartInv w) = t96J02_cut_l1 w ^ 2 / ‖w‖ := by
-    rw [t96J02_cut_chartInv, if_neg hw,
-      t96J02_cut_l1_smul _ (div_nonneg (t96J02_cut_l1_pos hw).le (norm_nonneg _))]; ring
-  rw [t96J02_cut_chart, if_neg hc, t96J02_cut_norm_chartInv, hl, t96J02_cut_chartInv, if_neg hw,
-    ← mul_assoc, ← Complex.ofReal_mul]
+    rw [hinv, t96J02_cut_l1_smul _ (div_nonneg (t96J02_cut_l1_pos hw).le (norm_nonneg _))]; ring
+  rw [hchart, t96J02_cut_norm_chartInv, hl, hinv, ← mul_assoc, ← Complex.ofReal_mul]
   have h1 := norm_pos_iff.mpr hw
   have h2 := t96J02_cut_l1_pos hw
   have : t96J02_cut_l1 w / (t96J02_cut_l1 w ^ 2 / ‖w‖) * (t96J02_cut_l1 w / ‖w‖) = 1 := by
