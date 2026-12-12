@@ -1101,7 +1101,7 @@ lemma apm_t92J05_twoOpen_simplyConnectedRight_kernel_aux_ker_le_aux_factor_aux_e
   rfl
 
 set_option maxHeartbeats 800000 in
-lemma apm_t92J05_twoOpen_simplyConnectedRight_kernel_aux_ker_le_aux_factor
+def apm_t92J05_twoOpen_simplyConnectedRight_kernel_aux_ker_le_aux_factor_proof
     {X : Type} [TopologicalSpace X] (U V : Set X)
     (hU : IsOpen U) (hV : IsOpen V) (hcover : U ∪ V = Set.univ)
     [PathConnectedSpace U] [PathConnectedSpace V]
@@ -1213,6 +1213,28 @@ lemma apm_t92J05_twoOpen_simplyConnectedRight_kernel_aux_ker_le_aux_factor
   change k * L.map g * k⁻¹ = QuotientGroup.mk' N g
   rw [hL]
   group
+
+lemma apm_t92J05_twoOpen_simplyConnectedRight_kernel_aux_ker_le_aux_factor
+    {X : Type} [TopologicalSpace X] (U V : Set X)
+    (hU : IsOpen U) (hV : IsOpen V) (hcover : U ∪ V = Set.univ)
+    [PathConnectedSpace U] [PathConnectedSpace V]
+    [PathConnectedSpace (U ∩ V : Set X)] [SimplyConnectedSpace V]
+    (x : (U ∩ V : Set X)) :
+    let leftMap := FundamentalGroup.map
+      (apm_t92J05_twoOpen_leftInclusion U) (⟨x.1, x.2.1⟩ : U)
+    let overlapMap := FundamentalGroup.map
+      (apm_t92J05_twoOpen_overlapToLeft U V) x
+    ∃ r : FundamentalGroup X x.1 →*
+        (FundamentalGroup U (apm_t92J05_twoOpen_overlapToLeft U V x) ⧸
+          Subgroup.normalClosure (overlapMap.range : Set
+            (FundamentalGroup U
+              (apm_t92J05_twoOpen_overlapToLeft U V x)))),
+      r.comp leftMap = QuotientGroup.mk'
+        (Subgroup.normalClosure (overlapMap.range : Set
+          (FundamentalGroup U
+              (apm_t92J05_twoOpen_overlapToLeft U V x)))) :=
+  apm_t92J05_twoOpen_simplyConnectedRight_kernel_aux_ker_le_aux_factor_proof
+    U V hU hV hcover x
 /-
   classical
   dsimp only

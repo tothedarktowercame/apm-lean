@@ -88,7 +88,7 @@ theorem convolution_continuous {p q : ℝ} (hpq : p.HolderConjugate q)
 
 -- Part 2: f*g vanishes at infinity
 -- Approximate f by φ ∈ C_c, then φ*g is localized, g ∈ Lq means sliding window → 0
-theorem convolution_tendsto_zero {p q : ℝ} (hpq : p.HolderConjugate q)
+def convolution_tendsto_zero_proof {p q : ℝ} (hpq : p.HolderConjugate q)
     {f : ℝ → ℝ} {g : ℝ → ℝ}
     (hf : MemLp f (ENNReal.ofReal p) volume)
     (hg : MemLp g (ENNReal.ofReal q) volume) :
@@ -216,3 +216,10 @@ theorem convolution_tendsto_zero {p q : ℝ} (hpq : p.HolderConjugate q)
               (ε / (4 * (‖pairing‖ + 1) * (‖Φ‖ + 1))) ≤ ε / 2 := by
           linarith
         _ < ε := by linarith
+
+theorem convolution_tendsto_zero {p q : ℝ} (hpq : p.HolderConjugate q)
+    {f : ℝ → ℝ} {g : ℝ → ℝ}
+    (hf : MemLp f (ENNReal.ofReal p) volume)
+    (hg : MemLp g (ENNReal.ofReal q) volume) :
+    Tendsto (fun x => ∫ y, f (x - y) * g y) (cocompact ℝ) (nhds 0) :=
+  convolution_tendsto_zero_proof hpq hf hg
