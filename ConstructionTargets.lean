@@ -45,6 +45,15 @@ import ConstructionTargets.T02A06SphereVanishingBridge
 import ConstructionTargets.TransversePreimageDuality
 import ConstructionTargets.TransverseLinearPair
 import ConstructionTargets.TransversePreimageGeometry
+import ConstructionTargets.StatementSurfaceModels
+import ConstructionTargets.RationalLefschetz
+import ConstructionTargets.ProjectiveSpaceTopology
+import ConstructionTargets.RealProjectiveSmoothTarget
+import ConstructionTargets.CoordinateSurfaceForms
+import ConstructionTargets.ManifoldFormTargets
+import ConstructionTargets.ComplexProjectiveChartTargets
+import ConstructionTargets.TorusFormTargets
+import ConstructionTargets.ManifoldIntersectionTargets
 
 /-!
 # ConstructionTargets — reusable lemmas built to unblock specific APM problems
@@ -100,12 +109,3 @@ defect is under review. Contrast `BanachZarecki`, which shares zero declarations
 with a95J06 — that is what extraction looks like. See rule R2 in
 `futon3c/holes/labs/M-codex-sorry-loop/construction-targets.md`.
 -/
-import ConstructionTargets.StatementSurfaceModels
-import ConstructionTargets.RationalLefschetz
-import ConstructionTargets.ProjectiveSpaceTopology
-import ConstructionTargets.RealProjectiveSmoothTarget
-import ConstructionTargets.CoordinateSurfaceForms
-import ConstructionTargets.ManifoldFormTargets
-import ConstructionTargets.ComplexProjectiveChartTargets
-import ConstructionTargets.TorusFormTargets
-import ConstructionTargets.ManifoldIntersectionTargets
